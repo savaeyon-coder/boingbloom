@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Boingbloom: a free slingshot flower-hopping game by SAVAELYON. Launch the little spring creature, bloom flowers, close glowing rings and dodge spikes, brambles and wind across 30 levels.">
+<meta name="theme-color" content="#ffd9b8">
+<title>Boingbloom – Free Browser Game by SAVAELYON</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='22' fill='%237ed957'/%3E%3Ccircle cx='24' cy='30' r='4' fill='%23222'/%3E%3Ccircle cx='40' cy='30' r='4' fill='%23222'/%3E%3Cpath d='M24 42q8 7 16 0' stroke='%23222' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" aria-label="Boingbloom game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="pill"><span class="lbl">LEVEL</span><b id="hudLevel">1</b></div>
+      <div class="pill"><span class="lbl">FLOWERS</span><b id="hudFlowers">0/0</b></div>
+      <div class="pill"><span class="lbl">LAUNCHES</span><b id="hudThrows">0</b></div>
+    </div>
+    <div class="hud-right">
+      <div class="pill combo" id="hudCombo"><span class="lbl">COMBO</span><b>x0</b></div>
+      <button class="icon-btn" id="btnSound" aria-label="Sound on/off" title="Sound">&#9835;</button>
+      <button class="icon-btn" id="btnPause" aria-label="Pause" title="Pause (P)">&#10074;&#10074;</button>
+    </div>
+  </div>
+
+  <div id="hint" class="hidden"></div>
+
+  <div id="menu" class="screen">
+    <div class="card menu-card">
+      <div class="menu-main">
+        <div class="logo-creature" aria-hidden="true"></div>
+        <h1><span class="t1">BOING</span><span class="t2">BLOOM</span></h1>
+        <p class="tag">Launch the little spring creature, bounce from flower to flower and make the garden bloom!</p>
+        <button class="btn primary" id="btnPlay">PLAY</button>
+        <div class="btn-row">
+          <button class="btn" id="btnLevels">LEVELS</button>
+          <button class="btn" id="btnSettings">SETTINGS</button>
+        </div>
+      </div>
+      <div class="menu-side">
+        <div class="controls">
+          <div class="ctl"><span class="ico">&#128433;</span><div><b>Drag back &amp; release</b><br>Pull away from where you want to go, like a slingshot. The dots show the path.</div></div>
+          <div class="ctl"><span class="ico">&#9000;</span><div><b>Keyboard</b><br>&larr; &rarr; aim &middot; &uarr; &darr; power &middot; Space launch &middot; P pause</div></div>
+          <div class="ctl"><span class="ico">&#127800;</span><div><b>Perfect Bloom</b><br>Land in the glowing center for a big happy hop and grow your combo.</div></div>
+          <div class="ctl"><span class="ico">&#10024;</span><div><b>Ring Bloom</b><br>Loop your glowing trail around floating buds to make them all bloom.</div></div>
+        </div>
+        <div class="menu-links">
+          <button class="link-btn" id="btnSupport">&#9825; Support the project</button>
+          <a class="link-btn" href="https://savaeyon-coder.github.io" target="_blank" rel="noopener">More games by SAVAELYON</a>
+        </div>
+        <p class="preview-note">Free to play &middot; &copy; SAVAELYON</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings" class="screen hidden">
+    <div class="card">
+      <h2>SETTINGS</h2>
+      <div class="setting">
+        <label for="volMusic"><span>&#127925; Music</span><span id="volMusicVal">70%</span></label>
+        <input type="range" id="volMusic" min="0" max="100" step="5" value="70" aria-label="Music volume">
+      </div>
+      <div class="setting">
+        <label for="volSfx"><span>&#128266; Effects</span><span id="volSfxVal">90%</span></label>
+        <input type="range" id="volSfx" min="0" max="100" step="5" value="90" aria-label="Effects volume">
+      </div>
+      <label class="setting toggle-row" for="optSound"><span>Sound on</span><input type="checkbox" id="optSound" checked></label>
+      <label class="setting toggle-row" for="optReduce"><span>Reduce shake &amp; flashes</span><input type="checkbox" id="optReduce"></label>
+      <button class="btn primary" id="btnSettingsBack">DONE</button>
+    </div>
+  </div>
+
+  <div id="levels" class="screen hidden">
+    <div class="card">
+      <h2>LEVELS</h2>
+      <p class="levels-total" id="levelsTotal"></p>
+      <div id="levelGrid" class="level-list"></div>
+      <button class="btn" id="btnLevelsBack">BACK</button>
+    </div>
+  </div>
+
+  <div id="pause" class="screen hidden">
+    <div class="card">
+      <h2>PAUSED</h2>
+      <button class="btn primary" id="btnResume">RESUME</button>
+      <button class="btn" id="btnPauseRetry">RETRY LEVEL</button>
+      <button class="btn" id="btnPauseSettings">SETTINGS</button>
+      <button class="btn" id="btnPauseMenu">MENU</button>
+    </div>
+  </div>
+
+  <div id="result" class="screen hidden">
+    <div class="card">
+      <h2 id="resTitle">LEVEL COMPLETE!</h2>
+      <div id="resStars" class="stars"></div>
+      <p id="resInfo" class="res-info"></p>
+      <button class="btn primary" id="btnNext">NEXT LEVEL</button>
+      <button class="btn" id="btnRetry">RETRY</button>
+      <button class="btn" id="btnResMenu">MENU</button>
+      <p class="tap-hint" id="resTapHint"></p>
+    </div>
+  </div>
+
+  <div id="support" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="supportTitle">
+    <div class="card support-card">
+      <h2 id="supportTitle">SUPPORT THE PROJECT</h2>
+      <p class="tag">Boingbloom is free. If you enjoy it, you can support SAVAELYON with USDC.</p>
+      <div class="addr"><span class="addr-lbl">USDC &middot; EVM (Ethereum, Base, Polygon&hellip;)</span><code id="addrEvm">0xd503F3057419eF3117bfE0C1C1c4182d04484857</code><button class="copy-btn" data-copy="addrEvm">COPY</button></div>
+      <div class="addr"><span class="addr-lbl">USDC &middot; Solana</span><code id="addrSol">3gpNRr4pZqwpsXW6Ta1sFhJxSfdC824foT99fKM6ZEGp</code><button class="copy-btn" data-copy="addrSol">COPY</button></div>
+      <p class="preview-note">Send only USDC on the matching network.</p>
+      <button class="btn primary" id="btnSupportBack">CLOSE</button>
+    </div>
+  </div>
+</div>
+<script src="js/audio.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
